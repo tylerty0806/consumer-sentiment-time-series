@@ -1,0 +1,22 @@
+---
+title: "Final Project Code"
+author: "Tyler Tyson"
+date: "2026-11-25"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# Installing needed packages 
+# install.packages(c("quantmod", "tseries"))
+
+# Loading packages
+library(quantmod)
+library(forecast)
+library(tseries)
+library(ggplot2)
+```
+
