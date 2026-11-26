@@ -10,13 +10,112 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ```{r}
-# Installing needed packages 
+# Installing required packages 
 # install.packages(c("quantmod", "tseries"))
 
-# Loading packages
+# Loading required packages
 library(quantmod)
 library(forecast)
 library(tseries)
 library(ggplot2)
 ```
+
+
+```{r}
+# U.S. Consumer Sentiment
+# Data Source: https://fred.stlouisfed.org/series/UMCSENT
+
+# Importing the data
+sentiment = read.csv("UMCSENT.csv")
+
+# Examining the data
+head(sentiment)
+str(sentiment)
+summary(sentiment)
+dim(sentiment)
+
+# Checking for missing values
+colSums(is.na(sentiment))
+
+# Converting the date column
+sentiment$observation_date = as.Date(sentiment$observation_date)
+
+# Sorting the data chronologically
+sentiment = sentiment[order(sentiment$observation_date), ]
+
+# Checking for missing months and values
+expected_dates = seq(min(sentiment$observation_date),
+                      max(sentiment$observation_date),
+                      by = "month")
+
+stopifnot(identical(sentiment$observation_date, expected_dates),
+          !anyNA(sentiment$UMCSENT))
+
+# Convert to time series
+sentiment_ts <- ts(sentiment$UMCSENT,
+                   start = c(2000, 1),
+                   frequency = 12)
+
+# Question 1: Time Series Plot
+plot(sentiment_ts,
+     main = "U.S. Consumer Sentiment Index",
+     xlab = "Year",
+     ylab = "Consumer Sentiment Index",
+     col = "steelblue",
+     lwd = 2)
+
+# Seasonal decomposition
+sentiment_decomp <- stl(sentiment_ts,
+                        s.window = "periodic")
+
+plot(sentiment_decomp)
+
+# ACF of original data
+acf(sentiment_ts,
+    main = "ACF of Original Consumer Sentiment")
+
+# Test for stationarity
+adf.test(sentiment_ts)
+kpss.test(sentiment_ts)
+
+# Determine recommended number of differences
+ndiffs(sentiment_ts)
+
+# First differencing (if necessary)
+sentiment_diff <- diff(sentiment_ts)
+
+# Plot differenced data
+plot(sentiment_diff,
+     main = "First-Differenced Consumer Sentiment",
+     xlab = "Year",
+     ylab = "Monthly Change in Consumer Sentiment",
+     col = "steelblue")
+
+abline(h = 0, col = "red", lty = 2)
+
+# Test stationarity after differencing
+adf.test(sentiment_diff)
+kpss.test(sentiment_diff)
+
+# Question 2: ACF and PACF
+# Assuming first differencing achieves stationarity
+par(mfrow = c(1, 2))
+
+acf(sentiment_diff,
+    lag.max = 36,
+    main = "ACF of Differenced Consumer Sentiment")
+
+pacf(sentiment_diff,
+     lag.max = 36,
+     main = "PACF of Differenced Consumer Sentiment")
+
+par(mfrow = c(1, 1))
+```
+
+
+
+
+
+
+
 
